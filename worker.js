@@ -18,7 +18,7 @@ export default {
       try {
         const { email } = await request.json();
         if (!email || !isValidEmail(email)) {
-          return jsonResponse({ message: 'Invalid email address' }, 400);
+          return jsonResponse({ message: 'Dirección de correo electrónico no válida' }, 400);
         }
         // Check if already subscribed
         const existingSubscriber = await env.DB.prepare(`
@@ -26,14 +26,14 @@ export default {
           WHERE email = ? AND type = 'art-updates'
         `).bind(email).first();
         if (existingSubscriber && existingSubscriber.confirmed) {
-          return jsonResponse({ message: 'You\'re already subscribed!' }, 200);
+          return jsonResponse({ message: 'Ya esta registrado, gracias!' }, 200);
         }
         // Send verification email
         await sendVerificationEmail(email, env);
-        return jsonResponse({ message: 'Please check your email to confirm your subscription!' }, 200);
+        return jsonResponse({ message: 'Por favor revise su correo electrónico para confirmar su suscripción.' }, 200);
       } catch (error) {
         console.error('Subscription error:', error);
-        return jsonResponse({ message: 'Failed to send verification email. Please try again.' }, 500);
+        return jsonResponse({ message: 'No se pudo enviar el correo de verificación. Inténtalo de nuevo.' }, 500);
       }
     }
     // Handle email verification
@@ -64,7 +64,7 @@ export default {
         `).bind(subscriber.email).run();
 
         // Redirect to success page
-        return Response.redirect('https://your-domain.com/subscription-confirmed', 302);
+        return Response.redirect('https://antoine.patraldo.com/subscription-confirmed', 302);
       } catch (error) {
         console.error('Verification error:', error);
         return new Response('Verification failed', { status: 500 });
@@ -145,7 +145,7 @@ async function sendVerificationEmail(email, env) {
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Verify your subscription</title>
+      <title>Confirmar su registration</title>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
         .container { border: 1px solid #ddd; border-radius: 5px; padding: 20px; }
@@ -156,7 +156,7 @@ async function sendVerificationEmail(email, env) {
     <body>
       <div class="container">
         <h2>Verify Your Subscription</h2>
-        <p>Thank you for subscribing to Antoine Patraldo's art updates! Please click the button below to verify your email address:</p>
+        <p>Gracias por registrarse con Antoine Patraldo. Haga click para confirmar su correo electrónico.</p>
         <p style="text-align: center; margin: 30px 0;">
           <a href="${verificationUrl}" class="button">Verify Email</a>
         </p>
@@ -176,16 +176,16 @@ async function sendVerificationEmail(email, env) {
 }
 
 async function sendEmail(to, subject, htmlContent, env) {
-  // Using Resend for email delivery - update with your preferred service
-  const response = await fetch('https://api.resend.com/emails', {
+  // Use the main domain for sending, even though the site is on a subdomain
+  const response = await fetch(`https://api.mailgun.net/v3/${env.MAILGUN_DOMAIN}/messages`, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json'
+      'Authorization': `Basic ${btoa(`api:${env.MAILGUN_API_KEY}`)}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
     },
-    body: JSON.stringify({
-      from: 'art@mayachen.com',
-      to: [to],
+    body: new URLSearchParams({
+      from: `artoine@patraldo.com`,  // Use main domain, not subdomain
+      to: to,
       subject: subject,
       html: htmlContent
     })
