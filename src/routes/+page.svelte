@@ -17,14 +17,16 @@
 <section class="hero">
   <div class="hero-video-container">
     <!-- Cloudflare Stream video -->
-    <iframe
-      src="https://customer-9kroafxwku5qm6fx.cloudflarestream.com/ae704cadc61df756c41bc2f3404f2cf0/iframe?muted=true&loop=true&autoplay=true&controls=false&preload=auto"
-      class="hero-video"
-      allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
-      allowfullscreen="true"
-      loading="eager"
-      title="Hero video"
-    ></iframe>
+
+<div style="position: relative; padding-top: 56.25%;">
+  <iframe
+    src="https://customer-9kroafxwku5qm6fx.cloudflarestream.com/7ddba432ec49bc35490b7f01c4c608c0/iframe?poster=https%3A%2F%2Fcustomer-9kroafxwku5qm6fx.cloudflarestream.com%2F7ddba432ec49bc35490b7f01c4c608c0%2Fthumbnails%2Fthumbnail.jpg%3Ftime%3D%26height%3D600"
+    loading="lazy"
+    style="border: none; position: absolute; top: 0; left: 0; height: 100%; width: 100%;"
+    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+    allowfullscreen="true"
+  ></iframe>
+</div>
     
     <div class="hero-overlay"></div>
   </div>
@@ -64,7 +66,6 @@
     <EmailSignup />
   </div>
 </section>
-
 <style>
   /* Mobile-first base styles */
   .hero {
@@ -85,6 +86,39 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+  
+  /* New animations for Option 4: Ink Reveal Effect */
+  @keyframes inkReveal {
+    0% {
+      opacity: 0;
+      clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    }
+    50% {
+      opacity: 0.7;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+    100% {
+      opacity: 1;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+  
+  @keyframes fadeInRight {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  @keyframes backgroundShift {
+    to {
+      background-position: 0 0;
     }
   }
   
@@ -156,7 +190,7 @@
     position: relative;
     z-index: 3;
     text-align: center;
-    color: darkslategray;
+    color: white;
     padding: 0 1rem;
     max-width: 800px;
   }
@@ -167,13 +201,19 @@
     margin: 0 0 1rem 0;
     letter-spacing: 2px;
     text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    opacity: 0;
+    background: linear-gradient(to right, transparent 50%, white 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    animation: inkReveal 2s ease-out 3s forwards, backgroundShift 3s ease-out 5s forwards;
   }
   
   .hero-content p {
     font-size: 1rem;
     font-weight: 300;
-    opacity: 0.9;
+    opacity: 0;
     text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    animation: fadeInRight 1.5s ease-out 7s forwards;
   }
   
   .work-section {
