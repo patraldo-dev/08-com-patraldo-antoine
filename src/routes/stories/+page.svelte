@@ -1,18 +1,17 @@
 <script>
-  import { t } from '$lib/translations';
+  let { data } = $props();
+  const { stories, lang } = data;
 </script>
 
 <svelte:head>
-  <title>{$t('pages.stories.title')}</title>
-  <meta name="description" content={$t('pages.stories.description')} />
+  <title>Historias</title>
 </svelte:head>
 
 <div class="layout">
-  <h1>{$t('pages.stories.title')}</h1>
-  <p>{$t('pages.stories.intro')}</p>
-  
-  <!-- Later: list of story chapters -->
+  <h1>Historias</h1>
   <ul>
-    <li><a href="/stories/chapter1">{$t('pages.stories.chapter1')}</a></li>
+    {#each stories as story}
+      <li><a href="/stories/{story.slug}">{story.title}</a></li>
+    {/each}
   </ul>
 </div>
