@@ -1,4 +1,4 @@
-import { ChannelDatabase } from '$lib/server/channel-db.js';
+import { CanalDatabase } from '$lib/server/canal-db.js';
 import { error } from '@sveltejs/kit';
 
 /**
@@ -9,7 +9,7 @@ export async function load({ platform, locals }) {
     throw error(500, 'Database not configured');
   }
 
-  const db = new ChannelDatabase(platform.env.DB);
+  const db = new CanalDatabase(platform.env.DB);
   const featuredFilm = await db.getFeaturedFilm();
   
   if (!featuredFilm) {
@@ -21,7 +21,6 @@ export async function load({ platform, locals }) {
   
   return {
     film: localizedFilm,
-    customerCode: platform.env.CLOUDFLARE_STREAM_CUSTOMER_CODE || 'CUSTOMER_CODE_NOT_SET',
-    locale: locale
+    customerCode: platform.env.CLOUDFLARE_STREAM_CUSTOMER_CODE || ''
   };
 }
