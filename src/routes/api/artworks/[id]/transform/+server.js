@@ -12,7 +12,10 @@ import {
 export async function GET({ params, platform }) {
   const { id } = params;
   
-  if (!platform?.env?.DB) {
+  const db = platform?.env?.ARTWORKS_DB;
+  
+  if (!db) {
+    console.error('ARTWORKS_DB not available');
     return json({ error: 'Database not available' }, { status: 500 });
   }
 
@@ -23,7 +26,7 @@ export async function GET({ params, platform }) {
       return json({ error: 'Invalid artwork ID' }, { status: 400 });
     }
 
-    const artwork = await getArtworkWithTransform(platform.env.ARTWORKS.DB, artworkId);
+    const artwork = await getArtworkWithTransform(db, artworkId);
     
     if (!artwork) {
       return json({ error: 'Artwork not found' }, { status: 404 });
@@ -43,7 +46,10 @@ export async function GET({ params, platform }) {
 export async function POST({ params, request, platform }) {
   const { id } = params;
   
-  if (!platform?.env?.DB) {
+  const db = platform?.env?.ARTWORKS_DB;
+  
+  if (!db) {
+    console.error('ARTWORKS_DB not available');
     return json({ error: 'Database not available' }, { status: 500 });
   }
 
@@ -58,14 +64,13 @@ export async function POST({ params, request, platform }) {
     const { transform, reset = false } = body;
 
     if (reset) {
-      await resetArtworkTransform(platform.env.ARTWORKS.DB, artworkId);
+      await resetArtworkTransform(db, artworkId);
     } else if (transform) {
-      // Validate transform structure
       if (!transform.rotation || !transform.position || !transform.scale) {
         return json({ error: 'Invalid transform structure' }, { status: 400 });
       }
 
-      await saveArtworkTransform(platform.env.ARTWORKS.DB, artworkId, transform);
+      await saveArtworkTransform(db, artworkId, transform);
     } else {
       return json({ error: 'Transform data or reset flag required' }, { status: 400 });
     }
@@ -84,7 +89,10 @@ export async function POST({ params, request, platform }) {
 export async function DELETE({ params, platform }) {
   const { id } = params;
   
-  if (!platform?.env?.DB) {
+  const db = platform?.env?.ARTWORKS_DB;
+  
+  if (!db) {
+    console.error('ARTWORKS_DB not available');
     return json({ error: 'Database not available' }, { status: 500 });
   }
 
@@ -95,7 +103,7 @@ export async function DELETE({ params, platform }) {
       return json({ error: 'Invalid artwork ID' }, { status: 400 });
     }
 
-    await resetArtworkTransform(platform.env.ARTWORKS.DB, artworkId);
+    await resetArtworkTransform(db, artworkId);
 
     return json({ success: true });
   } catch (error) {
