@@ -13,7 +13,7 @@ export async function GET({ params, platform, locals }) {
   try {
     // Get secrets from env
     const apiToken = (await env.CLOUDFLARE_API_TOKEN?.get?.()) ?? null;
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+    const accountId = env.CF_ACCOUNT_ID;
 
     // Fetch image details from Cloudflare
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${imgId}`, {

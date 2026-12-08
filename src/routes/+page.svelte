@@ -122,6 +122,11 @@
     history.replaceState(null, '', window.location.pathname);
   }
 
+  // The Inter font <link>s are loaded from src/app.html, NOT from <svelte:head> here.
+  // Cloudflare Fonts rewrites those tags in the served HTML, which misaligns hydration and
+  // makes Svelte delete the layout stylesheet on the first client-side navigation away
+  // from this page (every other page then renders unstyled).
+
 </script>
 
 {#if showAboutDetail}
@@ -135,9 +140,6 @@
 <svelte:head>
   <title>{$t('pages.home.metaTitle')}</title>
   <meta name="description" content={$t('pages.home.metaDescription')} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500&display=swap" rel="stylesheet" />
 </svelte:head>
 
 {#if selectedArtwork}

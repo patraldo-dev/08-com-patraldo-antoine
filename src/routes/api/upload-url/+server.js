@@ -10,7 +10,7 @@ export async function POST({ request, platform }) {
 
     // Get secrets from env
     const apiToken = (await env.CLOUDFLARE_API_TOKEN?.get?.()) ?? null;
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+    const accountId = env.CF_ACCOUNT_ID;
     
     // Request a one-time upload URL from Cloudflare
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v2/direct_upload`, {

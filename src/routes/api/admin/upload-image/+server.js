@@ -19,7 +19,7 @@ export async function POST({ request, platform, locals }) {
 
     // Get secrets from env
     const apiToken = (await env.CLOUDFLARE_API_TOKEN?.get?.()) ?? null;
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+    const accountId = env.CF_ACCOUNT_ID;
 
     if (!apiToken) {
       console.error('Missing CLOUDFLARE_API_TOKEN');
@@ -27,7 +27,7 @@ export async function POST({ request, platform, locals }) {
     }
 
     if (!accountId) {
-      console.error('Missing CLOUDFLARE_ACCOUNT_ID');
+      console.error('Missing CF_ACCOUNT_ID');
       throw error(500, 'Cloudflare Account ID not configured');
     }
 
