@@ -5,8 +5,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "08-com-patraldo-antoine",
-  "main": ".svelte-kit/cloudflare/_worker.js",
-  "compatibility_date": "2025-08-10",
+  // No "main" on purpose: adapter-cloudflare >= 9 sets the Worker entry itself and, after
+  // `vite build`, points Wrangler at a generated deployment config. Deploy with a plain
+  // `wrangler deploy` (no --config).
+  "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "limits": {
     "cpu_ms": 200

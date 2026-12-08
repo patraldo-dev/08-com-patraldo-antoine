@@ -13,3 +13,11 @@ allowBuilds:
   workerd: true
   sharp: true
   core-js: true
+
+# Security floors for transitive dependencies whose parents still resolve to
+# versions with published advisories (jspdf → dompurify; @iwsdk/core → zod and
+# fflate). Same-major ranges only, so a parent's usage is unaffected.
+overrides:
+  dompurify: ^3.5.0
+  fflate: ^0.8.3
+  zod: ^4.6.6
