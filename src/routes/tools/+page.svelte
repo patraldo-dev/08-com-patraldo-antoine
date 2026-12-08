@@ -1,12 +1,10 @@
 <!-- src/routes/tools/+page.svelte -->
 <script>
   import { t } from '#lib/i18n/index.js';
+  import Seo from '#lib/components/Seo.svelte';
 </script>
 
-<svelte:head>
-  <title>{$t('pages.home.metaTitle')} - {$t('common.navTools')}</title>
-  <meta name="description" content={$t('pages.tools.metaDescription')} />
-</svelte:head>
+<Seo title={`${$t('pages.home.metaTitle')} - ${$t('common.navTools')}`} description={$t('pages.tools.metaDescription')} />
 
 <div class="tools-page">
   <header class="tools-header">

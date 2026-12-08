@@ -1,15 +1,21 @@
 <!-- src/routes/cine/+page.svelte -->
 <script>
   import { t } from '#lib/i18n/index.js';
+  import { ogImageUrl } from '#lib/config.js';
+  import Seo from '#lib/components/Seo.svelte';
   import VideoPlayer from '#lib/components/cine/VideoPlayer.svelte';
   import HeroOverlay from '#lib/components/cine/HeroOverlay.svelte';
 
   let { data } = $props();
 </script>
 
-<svelte:head>
-  <title>{data.film ? data.film.title : $t('cine.error.noFilm')}</title>
-</svelte:head>
+<!-- With no featured film the page is only an error message, so keep it out of search. -->
+<Seo
+  title={data.film ? data.film.title : $t('cine.error.noFilm')}
+  description={data.film ? data.film.description || $t('cine.metaDescription') : ''}
+  image={ogImageUrl(data.film?.thumbnail_url)}
+  noindex={!data.film}
+/>
 
 {#if !data.film}
   <div class="error-page">

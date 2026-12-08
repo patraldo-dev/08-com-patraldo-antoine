@@ -14,6 +14,12 @@
   // Reactive state for admin status and username
   let isAdmin = $derived(data?.isAdmin ?? false);
   let username = $derived(data?.username ?? null);
+
+  // src/app.html ships lang="es" (the server always renders in Spanish); follow the
+  // visitor's language choice after a client-side switch.
+  $effect(() => {
+    document.documentElement.lang = $locale;
+  });
   
   // DEBUG: Log the values
   $effect(() => {

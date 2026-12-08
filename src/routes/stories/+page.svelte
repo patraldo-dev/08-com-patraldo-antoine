@@ -3,6 +3,7 @@
   import { t } from '#lib/i18n/index.js';
   import { CF_IMAGES_ACCOUNT_HASH } from '#lib/config.js';
   import { goto } from '$app/navigation';
+  import Seo from '#lib/components/Seo.svelte';
   
   // Ensure you are receiving isAdmin
   let { data } = $props();
@@ -16,17 +17,14 @@
     } else {
       goto(`/#artwork-${story.id}`);
     }
-  }
+  };
   
   function getImageUrl(story) {
     return story.thumbnailUrl;
   }
 </script>
 
-<svelte:head>
-  <title>{$t('pages.home.metaTitle')} - {$t('common.navStories')}</title>
-  <meta name="description" content="Explore the stories behind each artwork" />
-</svelte:head>
+<Seo title={$t('pages.stories.metatitle')} description={$t('pages.stories.metadescription')} />
 
 <div class="stories-page">
   <section class="hero-simple">

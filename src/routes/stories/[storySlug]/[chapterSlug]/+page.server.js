@@ -56,7 +56,7 @@ export async function load({ params, platform }) {
     if (chapterResult.artwork_id) {
         artworkResult = await dbArtworks.prepare(`
             SELECT 
-            id, title, display_name, description, year, 
+            id, title, display_name, description, story_intro, year, 
             image_id, video_id, type, aspect_ratio,
             transform_rotation_x, transform_rotation_y, transform_rotation_z,
             transform_position_x, transform_position_y, transform_position_z,

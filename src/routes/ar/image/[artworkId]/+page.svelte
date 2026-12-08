@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { browser } from '$app/env';
   import { CF_IMAGES_ACCOUNT_HASH } from '#lib/config.js';
+  import Seo from '#lib/components/Seo.svelte';
 
   const { params } = $props();
 
@@ -746,8 +747,9 @@
   }
 </script>
 
-<!-- Isolated AR page — does NOT touch Image3DManipulator or Artwork3DShowcase -->
-<svelte:head><title>AR — Antoine Patraldo</title></svelte:head>
+<!-- Isolated AR page — does NOT touch Image3DManipulator or Artwork3DShowcase.
+     noindex: an app-like viewer opened from an artwork, not a page for search. -->
+<Seo title="AR — Antoine Patraldo" noindex />
 
 {#if status === 'ar-active'}
   <!-- AR canvas covers everything — show nothing from Svelte -->

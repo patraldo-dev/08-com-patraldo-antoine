@@ -89,6 +89,7 @@
   
   "pages.stories.metatitle": "Histoires — Antoine Patraldo",
   "pages.stories.metadescription": "Histoires illustrées hebdomadaires du carnet de croquis.",
+  "pages.stories.chapterMetaDescription": "Lisez « {chapter} », un chapitre de l'histoire {story}.",
   "pages.stories.title": "Histoires",
   "pages.stories.subtitle": "Là où le dessin rencontre le récit. Les résultats peuvent varier.",
   "pages.stories.intro": "Chaque histoire commence par un seul dessin...",
@@ -247,6 +248,8 @@
   "cine.gallery.title": "Galerie Cinéma",
   "cine.gallery.subtitle": "Parcourir toutes les œuvres cinématiques",
   "cine.gallery.allVideos": "Tous les Films",
+  "cine.gallery.metaDescription": "Galerie de films : parcourez toutes les œuvres vidéo d'Antoine Patraldo.",
+  "cine.metaDescription": "Ciné à la maison : le film vedette d'Antoine Patraldo, où le dessin prend vie en vidéo.",
   "cine.gallery.noVideos": "Aucun film disponible pour le moment.",
   "cine.gallery.views": "{count} vues",
   "cine.gallery.minutes": "{minutes} min",

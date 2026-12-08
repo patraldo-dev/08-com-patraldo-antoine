@@ -89,6 +89,7 @@
   
   "pages.stories.metatitle": "Historias — Antoine Patraldo",
   "pages.stories.metadescription": "Historias ilustradas semanales del cuaderno de bocetos.",
+  "pages.stories.chapterMetaDescription": "Lee «{chapter}», un capítulo de la historia {story}.",
   "pages.stories.title": "Historias",
   "pages.stories.subtitle": "Donde el dibujo se encuentra con la narración. Los resultados pueden variar.",
   "pages.stories.intro": "Cada historia comienza con un solo dibujo...",
@@ -246,6 +247,8 @@
   "cine.nav.watchNow": "Ver Ahora",
   "cine.gallery.title": "Galería de Películas",
   "cine.gallery.subtitle": "Explora todos los trabajos en video",
+  "cine.gallery.metaDescription": "Galería de Películas: explora todos los trabajos en video de Antoine Patraldo.",
+  "cine.metaDescription": "Cine en Casa: la película destacada de Antoine Patraldo, donde el dibujo cobra vida en video.",
   "cine.gallery.allVideos": "Todos las películas",
   "cine.gallery.noVideos": "Aún no hay películas disponibles.",
   "cine.gallery.views": "{count} vistas",

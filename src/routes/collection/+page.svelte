@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { t } from '#lib/i18n/index.js';
+  import Seo from '#lib/components/Seo.svelte';
   import { 
     getAllVisits, 
     getAllFavorites, 
@@ -223,10 +224,10 @@ $effect(() => {
   });
 </script>
 
-<svelte:head>
-  <title>{$t('pages.home.metaTitle')} - {$t('common.navCollection')}</title>
-
-</svelte:head>
+<Seo
+  title={`${$t('pages.home.metaTitle')} - ${$t('common.navCollection')}`}
+  description={$t('pages.collection.metadescription')}
+/>
 
 <div class="collection-page">
   <header class="collection-header">

@@ -4,6 +4,7 @@
   import Image3DManipulator from '#lib/components/Image3DManipulator.svelte';
   import { CF_IMAGES_ACCOUNT_HASH } from '#lib/config.js';
   import { getThumbnailUrl } from '#lib/cloudflare/images.js';
+  import Seo from '#lib/components/Seo.svelte';
   
   let { data } = $props();
   
@@ -130,10 +131,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{$t('3dart_title')}</title>
-  <meta name="description" content={$t('3dart_description')} />
-</svelte:head>
+<Seo title={$t('3dart_title')} description={$t('3dart_description')} />
 
 <div class="page">
   <header>

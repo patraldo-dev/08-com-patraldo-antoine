@@ -1,6 +1,7 @@
 <script>
   import { page } from '$app/state';
   import { t } from '#lib/i18n/index.js';
+  import Seo from '#lib/components/Seo.svelte';
   
   // Get locale from URL
   import { locale } from '#lib/i18n/index.js';
@@ -20,14 +21,12 @@
 
 <!-- src/routes/subscription-confirmed/+page.svelte -->
 
-<svelte:head>
-  <title>{$t('subscription.confirmedTitle')} | Antoine Patraldo</title>
-
-  <meta
-    name="description"
-    content={$t('subscription.confirmedDescription')}
-  />
-</svelte:head>
+<!-- noindex: a one-time confirmation reached from an email link, not a landing page. -->
+<Seo
+  title={`${$t('subscription.confirmedTitle')} | Antoine Patraldo`}
+  description={$t('subscription.confirmedDescription')}
+  noindex
+/>
 
 <section class="confirmation">
   <div class="container">

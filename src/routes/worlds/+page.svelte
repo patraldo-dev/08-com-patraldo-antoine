@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { browser } from '$app/env';
   import { t } from '#lib/i18n/index.js';
+  import Seo from '#lib/components/Seo.svelte';
 
   const { data } = $props();
   /** @type {{ artworks?: any[], startWorld?: string|null, cfHash?: string }} */
@@ -74,8 +75,9 @@
 	Runs flat on the page (xr: offer 'none') — the precursor-to-VR mode.
 -->
 
+<Seo title={$t('pages.worlds.metaTitle')} description={$t('pages.worlds.subtitle')} />
+
 <svelte:head>
-  <title>{$t('pages.worlds.metaTitle')}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 </svelte:head>
 

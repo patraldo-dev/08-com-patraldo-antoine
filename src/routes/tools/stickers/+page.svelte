@@ -3,6 +3,7 @@
   import { generateStickerSheet } from '#lib/utils/generateStickerSheet.mjs';
   import { t } from '#lib/i18n/index.js';
   import { get } from 'svelte/store';
+  import Seo from '#lib/components/Seo.svelte';
 
   const { data } = $props();
 
@@ -65,6 +66,8 @@
     format = format === 'png' ? 'pdf' : 'png';
   }
 </script>
+
+<Seo title={`${$t('sticker.title')} - Antoine Patraldo`} description={$t('pages.tools.stickersDescription')} />
 
 <div class="stickers-page">
   <h1>{$t('sticker.title')}</h1>

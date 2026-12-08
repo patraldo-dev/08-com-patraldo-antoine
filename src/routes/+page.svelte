@@ -10,6 +10,7 @@
   import { onMount } from 'svelte';
   import { trackVisit } from '#lib/utils/visitTracker.js';
   import AboutDetailModal from '#lib/components/AboutDetailModal.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import { browser } from '$app/env';
   import { onNavigate } from '$app/navigation';
 
@@ -137,10 +138,7 @@
   />
 {/if}
 
-<svelte:head>
-  <title>{$t('pages.home.metaTitle')}</title>
-  <meta name="description" content={$t('pages.home.metaDescription')} />
-</svelte:head>
+<Seo title={$t('pages.home.metaTitle')} description={$t('pages.home.metaDescription')} />
 
 {#if selectedArtwork}
   <StoryView

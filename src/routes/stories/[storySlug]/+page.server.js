@@ -56,6 +56,7 @@ export async function load({ params, cookies }) {
         ...story,
         description: artwork?.story_intro || '',
         year: artwork?.year ?? null,
+        thumbnailId: artwork?.image_id ?? null,
         thumbnailUrl: artwork?.image_id
           ? `https://imagedelivery.net/${CF_IMAGES_ACCOUNT_HASH}/${artwork.image_id}/gallery`
           : null

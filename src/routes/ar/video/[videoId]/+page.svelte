@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { browser } from '$app/env';
+  import Seo from '#lib/components/Seo.svelte';
 
   const { params } = $props();
 
@@ -693,8 +694,9 @@
   }
 </script>
 
-<!-- AR Video page — CF Stream videos as VideoTexture in WebXR -->
-<svelte:head><title>AR Video — Antoine Patraldo</title></svelte:head>
+<!-- AR Video page — CF Stream videos as VideoTexture in WebXR.
+     noindex: an app-like viewer opened from an artwork, not a page for search. -->
+<Seo title="AR Video — Antoine Patraldo" noindex />
 
 {#if status === 'ar-active'}
   <!-- AR canvas covers everything -->

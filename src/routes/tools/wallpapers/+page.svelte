@@ -1,6 +1,7 @@
 <!-- src/routes/tools/wallpapers/+page.svelte -->
 <script>
   import { t } from '#lib/i18n/index.js';
+  import Seo from '#lib/components/Seo.svelte';
   
   let { data } = $props();
   let selectedDevice = $state('desktop');
@@ -85,9 +86,10 @@
   }
 </script>
 
-<svelte:head>
-  <title>{$t('pages.tools.wallpapersPageTitle')} - Antoine Patraldo</title>
-</svelte:head>
+<Seo
+  title={`${$t('pages.tools.wallpapersPageTitle')} - Antoine Patraldo`}
+  description={$t('pages.tools.wallpaperspagedescription')}
+/>
 
 <div class="wallpapers-page">
   <header class="page-header">

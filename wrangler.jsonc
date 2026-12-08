@@ -78,6 +78,7 @@
   ],
   "vars": {
     "MAILGUN_DOMAIN": "patraldo.com",
+    "MAILGUN_KEY_ID": "0f1db83d-3980ca7e",
     "CLOUDFLARE_STREAM_CUSTOMER_CODE": "9kroafxwku5qm6fx",
     "CLOUDFLARE_IMAGES_ACCOUNT_HASH": "4bRSwPonOXfEIBVZiDXg0w",
     "CF_ACCOUNT_ID": "477082f5c9678c608889bd8f03f7b807"

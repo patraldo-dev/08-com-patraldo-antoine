@@ -2,13 +2,12 @@
 <script>
   import { t } from '#lib/i18n/index.js';
   import VideoCard from '#lib/components/cine/VideoCard.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   
   let { data } = $props();
 </script>
 
-<svelte:head>
-  <title>{$t('cine.gallery.title')} - Cine</title>
-</svelte:head>
+<Seo title={`${$t('cine.gallery.title')} - Cine`} description={$t('cine.gallery.metaDescription')} />
 
 <div class="gallery-page">
   <header class="gallery-header">

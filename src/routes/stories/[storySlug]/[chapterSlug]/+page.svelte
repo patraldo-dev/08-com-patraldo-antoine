@@ -1,5 +1,7 @@
 <script>
-  import { CF_IMAGES_ACCOUNT_HASH } from '#lib/config.js';
+  import { CF_IMAGES_ACCOUNT_HASH, ogImageUrl } from '#lib/config.js';
+  import { t } from '#lib/i18n/index.js';
+  import Seo from '#lib/components/Seo.svelte';
   
   let { data } = $props();
   const { chapter, content, artwork } = data;
@@ -10,10 +12,15 @@
   }
 </script>
 
-<svelte:head>
-  <title>{chapter.storyTitle} - {chapter.title}</title>
-  <meta name="description" content="Read {chapter.storyTitle}" />
-</svelte:head>
+<!-- The story's synopsis (same text as its landing page) describes the page when the
+     artwork has one; `description` is often just an upload note, so it is not used. -->
+<Seo
+  title={`${chapter.storyTitle} - ${chapter.title}`}
+  description={artwork?.story_intro || $t('pages.stories.chapterMetaDescription')
+    .replace('{story}', chapter.storyTitle)
+    .replace('{chapter}', chapter.title)}
+  image={ogImageUrl(artwork?.image_id)}
+/>
 
 <div class="story-page">
   <!-- 1. Header / Nav -->

@@ -1,11 +1,12 @@
 <script>
+  import Seo from '#lib/components/Seo.svelte';
+  import { ogImageUrl } from '#lib/config.js';
+
   let { data } = $props();
   const { story, chapters, lang } = data;
 </script>
 
-<svelte:head>
-  <title>{story.title}</title>
-</svelte:head>
+<Seo title={story.title} description={story.description} image={ogImageUrl(story.thumbnailId)} />
 
 <div class="layout">
   <h1>{story.title}</h1>

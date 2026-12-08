@@ -89,6 +89,7 @@
   
   "pages.stories.metatitle": "Stories — Antoine Patraldo",
   "pages.stories.metadescription": "Weekly illustrated stories from the sketchbook.",
+  "pages.stories.chapterMetaDescription": "Read “{chapter}”, a chapter of the story {story}.",
   "pages.stories.title": "Stories",
   "pages.stories.subtitle": "Where drawing meets storytelling. The results may vary.",
   "pages.stories.intro": "Each story begins with a single drawing...",
@@ -246,6 +247,8 @@
   "cine.nav.watchNow": "Watch Now",
   "cine.gallery.title": "Home Cinema Gallery",
   "cine.gallery.subtitle": "Browse all movies",
+  "cine.gallery.metaDescription": "Cine Gallery: browse all of Antoine Patraldo's video works.",
+  "cine.metaDescription": "Home Movie Channel: Antoine Patraldo's featured film, where drawing comes to life on video.",
   "cine.gallery.allVideos": "All Movies",
   "cine.gallery.noVideos": "No movies available yet.",
   "cine.gallery.views": "{count} views",

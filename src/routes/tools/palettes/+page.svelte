@@ -2,13 +2,14 @@
 <script>
   import { t } from '#lib/i18n/index.js';
   import ColorPalette from '#lib/components/ColorPalette.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   let { data } = $props();
 </script>
 
-<svelte:head>
-  <title>{$t('pages.home.metaTitle')} - {$t('pages.tools.palettes.title')}</title>
-  <meta name="description" content={$t('pages.tools.palettes.metaDescription')} />
-</svelte:head>
+<Seo
+  title={`${$t('pages.home.metaTitle')} - ${$t('pages.tools.palettes.title')}`}
+  description={$t('pages.tools.palettes.metaDescription')}
+/>
 
 <div class="palettes-page">
   <header class="page-header">

@@ -3,6 +3,7 @@
     import { t } from '#lib/i18n/index.js';
     import { get } from 'svelte/store';
     import { goto } from '$app/navigation';
+    import Seo from '#lib/components/Seo.svelte';
     
     let username = '';
     let email = '';
@@ -53,9 +54,7 @@
     }
 </script>
 
-<svelte:head>
-    <title>{$t('auth.signup.title')} | Antoine Patraldo</title>
-</svelte:head>
+<Seo title={`${$t('auth.signup.title')} | Antoine Patraldo`} noindex />
 
 <div class="signup-page">
     <div class="signup-card">

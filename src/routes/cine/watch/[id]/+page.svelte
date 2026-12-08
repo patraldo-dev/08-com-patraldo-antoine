@@ -2,6 +2,8 @@
   import { t } from '#lib/i18n/index.js';
   import VideoPlayer from '#lib/components/cine/VideoPlayer.svelte';
   import VideoCard from '#lib/components/cine/VideoCard.svelte';
+  import { ogImageUrl } from '#lib/config.js';
+  import Seo from '#lib/components/Seo.svelte';
   
   let { data } = $props();
   
@@ -12,9 +14,14 @@
   }
 </script>
 
-<svelte:head>
-  <title>{data.film?.title || 'Video'} - {$t('cine.gallery.title')}</title>
-</svelte:head>
+<!-- An unknown id renders the "Video Not Found" message with a 200 status, so mark that
+     state noindex rather than let search engines file it away as a real page. -->
+<Seo
+  title={`${data.film?.title || 'Video'} - ${$t('cine.gallery.title')}`}
+  description={data.film ? data.film.description || $t('cine.gallery.metaDescription') : ''}
+  image={ogImageUrl(data.film?.thumbnail_url)}
+  noindex={!data.film}
+/>
 
 {#if !data.film}
   <div class="error-page">

@@ -2,6 +2,7 @@
   import { t } from '#lib/i18n/index.js';
   import { page } from '$app/state';
   import { get } from 'svelte/store';
+  import Seo from '#lib/components/Seo.svelte';
 
   let identifier = '';
   let password = '';
@@ -51,7 +52,8 @@
 </script>
 
 <!-- src/routes/login/+page.svelte -->
-<svelte:head><title>{$t('auth.login.title')} | Antoine Patraldo</title></svelte:head>
+<!-- noindex: sign-in pages are kept out of search, as they already are in the sitemap. -->
+<Seo title={`${$t('auth.login.title')} | Antoine Patraldo`} noindex />
 
 <div class="login-page">
   <div class="login-card">

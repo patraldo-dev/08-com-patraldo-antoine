@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8" />
+		<!-- lang is "es" because the server always renders in Spanish (the language only
+		     switches on the client); src/routes/+layout.svelte keeps it in sync afterwards. -->
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
 		<!-- Font links must stay in this static head: Cloudflare Fonts rewrites them, and inside <svelte:head> that breaks hydration. -->
