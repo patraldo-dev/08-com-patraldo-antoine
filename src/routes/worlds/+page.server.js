@@ -4,7 +4,11 @@ import { env } from 'cloudflare:workers';
 
 // Load published artworks so the engine can bind live collection pieces to
 // portal doorways (falling back to explicit `art` bindings in each world config).
-export async function load({ platform, url }) {
+//
+// Deliberately independent of the URL: the ?world= deep link is read on the
+// client, so stepping between worlds (which only changes that parameter) never
+// costs a request.
+export async function load({ platform }) {
 	const artworks = [];
 	// `env` holds Cloudflare bindings (D1, etc.) at runtime; cast to
 	// any because wrangler bindings aren't reflected in the TS platform types.
@@ -39,12 +43,8 @@ export async function load({ platform, url }) {
 		console.error('[worlds] Error loading artworks:', error);
 	}
 
-	// Allow a deep link /worlds?world=<id> to pick the start world.
-	const startWorld = url.searchParams.get('world') || null;
-
 	return {
 		artworks,
-		cfHash: CF_IMAGES_ACCOUNT_HASH,
-		startWorld
+		cfHash: CF_IMAGES_ACCOUNT_HASH
 	};
 }

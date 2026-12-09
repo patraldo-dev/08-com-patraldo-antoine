@@ -170,29 +170,50 @@ const PortalSystem = class extends createSystem({
 };
 
 // ── Overlay helpers (DOM, outside the WebGL canvas) ──
+// Overlays live in <body>, not in the page's container, and fade out on timers.
+// Both belong to the engine instance that created them so destroy() can take
+// them back off whichever page the user has moved on to.
 
-let currentOverlay = null;
+let currentOverlay = null; // { el, owner }
 
-function removeOverlay() {
-	if (currentOverlay) { currentOverlay.remove(); currentOverlay = null; }
+// Every element an engine has put in <body> and not taken back yet.
+function own(world, el) {
+	world._overlays.add(el);
+	return el;
 }
 
-function showOverlay(text) {
+function drop(world, el) {
+	el.remove();
+	world._overlays.delete(el);
+}
+
+function removeOverlay() {
+	if (currentOverlay) { drop(currentOverlay.owner, currentOverlay.el); currentOverlay = null; }
+}
+
+// setTimeout that the owning engine can cancel in destroy().
+function later(owner, fn, ms) {
+	const id = setTimeout(() => { owner._timers.delete(id); fn(); }, ms);
+	owner._timers.add(id);
+	return id;
+}
+
+function showOverlay(owner, text) {
 	removeOverlay();
 	const color = '#e8d5b5';
 	const el = document.createElement('div');
 	el.style.cssText = `position:fixed!important;top:15%!important;left:50%!important;transform:translateX(-50%)!important;color:${color}!important;font-family:Georgia,serif!important;font-size:clamp(18px,3.5vw,26px)!important;letter-spacing:0.05em!important;text-shadow:0 0 20px ${color}99,0 0 40px ${color}44!important;opacity:0;transition:opacity 0.8s ease;pointer-events:none;z-index:2147483647!important;text-align:center!important;max-width:80vw!important;white-space:pre-line!important;display:block!important;`;
 	el.textContent = text;
-	document.body.appendChild(el);
-	currentOverlay = el;
+	document.body.appendChild(own(owner, el));
+	currentOverlay = { el, owner };
 	requestAnimationFrame(() => { el.style.opacity = '1'; });
-	setTimeout(() => {
+	later(owner, () => {
 		el.style.opacity = '0';
-		setTimeout(() => { if (el === currentOverlay) currentOverlay = null; el.remove(); }, 800);
+		later(owner, () => { if (el === currentOverlay?.el) currentOverlay = null; drop(owner, el); }, 800);
 	}, 5000);
 }
 
-function showPortalOverlay(name, desc, safeColor) {
+function showPortalOverlay(owner, name, desc, safeColor) {
 	removeOverlay();
 	const wrap = document.createElement('div');
 	wrap.style.cssText = `position:fixed!important;top:18%!important;left:50%!important;transform:translateX(-50%)!important;text-align:center!important;max-width:80vw!important;opacity:0;transition:opacity 0.8s ease;pointer-events:none;z-index:2147483647!important;display:block!important;`;
@@ -207,19 +228,22 @@ function showPortalOverlay(name, desc, safeColor) {
 
 	wrap.appendChild(heading);
 	wrap.appendChild(subtitle);
-	document.body.appendChild(wrap);
-	currentOverlay = wrap;
+	document.body.appendChild(own(owner, wrap));
+	currentOverlay = { el: wrap, owner };
 	requestAnimationFrame(() => { wrap.style.opacity = '1'; });
-	setTimeout(() => { wrap.style.opacity = '0'; setTimeout(() => { if (wrap === currentOverlay) currentOverlay = null; wrap.remove(); }, 800); }, 4000);
+	later(owner, () => { wrap.style.opacity = '0'; later(owner, () => { if (wrap === currentOverlay?.el) currentOverlay = null; drop(owner, wrap); }, 800); }, 4000);
 }
 
 // ── Navigation state (module-level, survives world swaps) ──
 
 const nav = {
-	history: [],
 	currentWorldId: '',
 	allConfigs: {},
 	artworks: [], // live artwork list from D1, for binding portal art
+	// Set by the page: called when a portal's opening transition has finished and
+	// the user should be taken to `worldId`. The page owns the URL, so it decides
+	// how that happens (and the engine then follows the URL change).
+	onTravel: null,
 };
 
 // Pick an artwork id for a portal: prefer an explicit binding in the link,
@@ -238,6 +262,52 @@ function resolveArtForLink(link, config, fallbackArt) {
 
 // ── World builder ──
 
+// Free everything the current world built: scene objects, ECS entities and the
+// textures their images were loaded into. Safe when nothing was built yet.
+function disposeBuild(world) {
+	for (const obj of world._sceneObjects) {
+		if (obj.parent) obj.parent.remove(obj);
+		if (obj.geometry) obj.geometry.dispose();
+		if (obj.material) {
+			if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+			else obj.material.dispose();
+		}
+	}
+	world._sceneObjects = [];
+
+	for (const entity of world._sceneEntities) {
+		if (typeof entity.dispose === 'function') entity.dispose();
+		else if (typeof entity.destroy === 'function') entity.destroy();
+		else console.warn('[worlds] No dispose/destroy on entity:', entity);
+	}
+	world._sceneEntities = [];
+
+	for (const tex of world._textures) tex.dispose();
+	world._textures = [];
+
+	world._build = null;
+}
+
+// Detach the canvas's hover/tap handlers (re-attached by every build).
+function removePointerHandlers(world) {
+	const el = world.renderer.domElement;
+	if (world._pointerMove) el.removeEventListener('pointermove', world._pointerMove);
+	if (world._tapHandler) {
+		el.removeEventListener('pointerdown', world._tapHandler);
+		el.removeEventListener('touchstart', world._tapHandler);
+	}
+	world._pointerMove = null;
+	world._tapHandler = null;
+}
+
+// Cancel a portal journey that has not started yet.
+function clearTravel(world) {
+	if (!world._travelTimeout) return;
+	clearTimeout(world._travelTimeout);
+	world._timers.delete(world._travelTimeout);
+	world._travelTimeout = null;
+}
+
 function rebuildWorld(world, worldId, isNavigation = false) {
 	const scene = world.scene;
 
@@ -250,34 +320,13 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 		const lang = (typeof document !== 'undefined' && document.documentElement?.lang) || 'es';
 		const name = destConfig.world.names?.[lang] || destConfig.world.names?.es || worldId;
 		const safeColor = destConfig.palette?.safe_text_color || destConfig.palette?.primary || '#e8d5b5';
-		showPortalOverlay(name, '', safeColor);
+		showPortalOverlay(world, name, '', safeColor);
 	}
-	const transitionPromise = (isNavigation && destConfig?.palette?.primary)
-		? playTransition(destConfig.palette.primary)
-		: Promise.resolve();
+	// (The transition is a timed overlay of its own; the swap happens underneath it.)
+	if (isNavigation && destConfig?.palette?.primary) playTransition(world, destConfig.palette.primary);
 
 	// Cleanup previous world's tracked objects (lights, particles, frames…)
-	if (world._sceneObjects) {
-		for (const obj of world._sceneObjects) {
-			if (obj.parent) obj.parent.remove(obj);
-			if (obj.geometry) obj.geometry.dispose();
-			if (obj.material) {
-				if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-				else obj.material.dispose();
-			}
-		}
-	}
-	world._sceneObjects = [];
-
-	// Cleanup ECS entities (portals, ambient art, camera, narrative)
-	if (world._sceneEntities) {
-		for (const entity of world._sceneEntities) {
-			if (typeof entity.dispose === 'function') entity.dispose();
-			else if (typeof entity.destroy === 'function') entity.destroy();
-			else console.warn('[worlds] No dispose/destroy on entity:', entity);
-		}
-	}
-	world._sceneEntities = [];
+	disposeBuild(world);
 
 	const config = nav.allConfigs[worldId];
 	if (!config) {
@@ -286,10 +335,7 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 	}
 
 	nav.currentWorldId = worldId;
-	if (nav.history[nav.history.length - 1] !== worldId) nav.history.push(worldId);
-
-	// Sync URL so back/forward and deep links work.
-	window.history.pushState({ worldId }, '', `/worlds/${worldId}`);
+	world.currentWorldId = worldId;
 
 	const palette = config.palette;
 	const lighting = config.lighting;
@@ -366,13 +412,16 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 		group.position.set(ax, ay, az);
 		scene.add(group); track(group);
 
-		texLoader.load(artUrl(artId), (tex) => {
+		// TextureLoader hands back the texture at once and fills it in later, so it
+		// can be tracked for disposal even if the image is still on its way.
+		const artTex = texLoader.load(artUrl(artId), (tex) => {
 			tex.colorSpace = THREE.SRGBColorSpace;
 			plane.scale.y = (tex.image?.height || 1) / (tex.image?.width || 1);
 			mat.map = tex;
 			mat.opacity = 0.22; // ambient — faint, scenery
 			mat.needsUpdate = true;
 		});
+		world._textures.push(artTex);
 
 		const entity = world.createTransformEntity(group);
 		entity.addComponent(AmbientArt, {
@@ -435,13 +484,14 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 		group.userData.plane = plane;
 
 		// Texture load AFTER plane/material exist (avoids forward reference).
-		texLoader.load(artUrl(artId), (tex) => {
+		const portalTex = texLoader.load(artUrl(artId), (tex) => {
 			tex.colorSpace = THREE.SRGBColorSpace;
 			plane.scale.y = (tex.image?.height || 1) / (tex.image?.width || 1);
 			planeMat.map = tex;
 			planeMat.opacity = 0.92;
 			planeMat.needsUpdate = true;
 		});
+		world._textures.push(portalTex);
 
 		scene.add(group); track(group);
 
@@ -486,16 +536,9 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 	const raycaster = new THREE.Raycaster();
 	const pointer = new THREE.Vector2();
 
-	// Remove old handlers from the previous world.
-	if (world._pointerMove) {
-		world.renderer.domElement.removeEventListener('pointermove', world._pointerMove);
-	}
-	if (world._tapHandler) {
-		world.renderer.domElement.removeEventListener('pointerdown', world._tapHandler);
-		world.renderer.domElement.removeEventListener('touchstart', world._tapHandler);
-	}
-	// Clear any in-flight travel.
-	if (world._travelTimeout) { clearTimeout(world._travelTimeout); world._travelTimeout = null; }
+	// Remove old handlers from the previous world, and clear any in-flight travel.
+	removePointerHandlers(world);
+	clearTravel(world);
 
 	function setPointer(e) {
 		const x = e.touches ? e.touches[0].clientX : e.clientX;
@@ -545,11 +588,16 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 		const name = tc.world.names?.[lang] || tc.world.names?.es || targetId;
 		const desc = tc.world.descriptions?.[lang] || tc.world.descriptions?.es || '';
 		const safeColor = tc.palette?.safe_text_color || tc.palette?.primary || '#e8d5b5';
-		showPortalOverlay(name, desc, safeColor);
+		showPortalOverlay(world, name, desc, safeColor);
 
-		// Travel after the opening transition + color flash have played.
-		world._travelTimeout = setTimeout(() => {
-			rebuildWorld(world, targetId, true);
+		// Travel after the opening transition + color flash have played. A second
+		// tap before then replaces the first destination instead of queuing behind it.
+		clearTravel(world);
+		world._travelTimeout = later(world, () => {
+			world._travelTimeout = null;
+			if (world.destroyed) return;
+			if (nav.onTravel) nav.onTravel(targetId);
+			else rebuildWorld(world, targetId, true);
 		}, 900);
 	}
 
@@ -563,27 +611,42 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 	const texts = config.narrative_texts?.[lang] || config.narrative_texts?.es || [];
 
 	// ── Update wrapper: narrative cycling + atmosphere animation ──
+	// Everything the per-frame code needs of the world that is on screen.
+	world._build = {
+		narrEntity,
+		texts,
+		stars,
+		driftSpeed: ap.drift_speed,
+		keyLight, keyBase: lighting.key_light.intensity,
+		rimLight, rimBase: lighting.rim_light.intensity,
+		underLight, underBase: lighting.under_light.intensity,
+	};
+
+	// The wrapper is installed once per engine, so it has to read the *current*
+	// build on every frame: after a portal journey these are all new objects.
 	if (!world._updateWrapped) {
 		const origUpdate = world.update.bind(world);
 		world.update = function (delta, time) {
 			origUpdate(delta, time);
+			const build = world._build;
+			if (!build) return;
 			const tt = time / 1000;
 
 			// Narrative cycling
-			const narrLast = narrEntity.getValue(NarrativeState, 'lastAdvance');
-			if (texts.length > 0 && performance.now() - narrLast > 12000) {
-				const idx = narrEntity.getValue(NarrativeState, 'stateIndex');
-				showOverlay(texts[idx]);
-				narrEntity.setValue(NarrativeState, 'stateIndex', (idx + 1) % texts.length);
-				narrEntity.setValue(NarrativeState, 'lastAdvance', performance.now());
+			const narrLast = build.narrEntity.getValue(NarrativeState, 'lastAdvance');
+			if (build.texts.length > 0 && performance.now() - narrLast > 12000) {
+				const idx = build.narrEntity.getValue(NarrativeState, 'stateIndex');
+				showOverlay(world, build.texts[idx]);
+				build.narrEntity.setValue(NarrativeState, 'stateIndex', (idx + 1) % build.texts.length);
+				build.narrEntity.setValue(NarrativeState, 'lastAdvance', performance.now());
 			}
 
 			// Star drift + light pulse — the world breathing.
-			if (stars && stars.material) {
-				stars.rotation.y += delta * ap.drift_speed;
-				keyLight.intensity = lighting.key_light.intensity + Math.sin(tt * 0.8) * 0.5;
-				rimLight.intensity = lighting.rim_light.intensity + Math.cos(tt * 0.6) * 0.4;
-				underLight.intensity = lighting.under_light.intensity + Math.sin(tt * 1.2) * 0.3;
+			if (build.stars && build.stars.material) {
+				build.stars.rotation.y += delta * build.driftSpeed;
+				build.keyLight.intensity = build.keyBase + Math.sin(tt * 0.8) * 0.5;
+				build.rimLight.intensity = build.rimBase + Math.cos(tt * 0.6) * 0.4;
+				build.underLight.intensity = build.underBase + Math.sin(tt * 1.2) * 0.3;
 			}
 		};
 		world._updateWrapped = true;
@@ -591,25 +654,23 @@ function rebuildWorld(world, worldId, isNavigation = false) {
 
 	// ── First narrative ──
 	if (texts.length > 0) {
-		setTimeout(() => showOverlay(texts[0]), 1500);
+		later(world, () => showOverlay(world, texts[0]), 1500);
 	}
 
 	console.log('[worlds] World built:', worldId, 'portals:', portalGroups.length);
 }
 
-// Fullscreen color transition used when stepping between worlds.
-function playTransition(color) {
-	return new Promise((resolve) => {
-		if (typeof document === 'undefined') return resolve();
-		const flash = document.createElement('div');
-		flash.style.cssText = `position:fixed;inset:0;background:${color};opacity:0;transition:opacity 0.3s ease;pointer-events:none;z-index:9998;`;
-		document.body.appendChild(flash);
-		requestAnimationFrame(() => { flash.style.opacity = '0.55'; });
-		setTimeout(() => {
-			flash.style.opacity = '0';
-			setTimeout(() => { flash.remove(); resolve(); }, 300);
-		}, 600);
-	});
+// ── Fullscreen color transition used when stepping between worlds ──
+// Its timers are the engine's, so leaving the page mid-flash takes the flash away too.
+function playTransition(world, color) {
+	const flash = document.createElement('div');
+	flash.style.cssText = `position:fixed;inset:0;background:${color};opacity:0;transition:opacity 0.3s ease;pointer-events:none;z-index:9998;`;
+	document.body.appendChild(own(world, flash));
+	requestAnimationFrame(() => { flash.style.opacity = '0.55'; });
+	later(world, () => {
+		flash.style.opacity = '0';
+		later(world, () => drop(world, flash), 300);
+	}, 600);
 }
 
 // ── Boot ──
@@ -620,16 +681,25 @@ function playTransition(color) {
  * @param {Record<string, object>} configs  worldId → scene config
  * @param {Array<{image_id:string,title?:string}>} artworks  live collection (for portal art)
  * @param {string} initialWorldId
+ * @param {{ onTravel?: (worldId: string) => void }} [hooks]
+ *   `onTravel` — a portal was opened and its transition has finished; the caller
+ *   should take the user to `worldId` (the page does this through the URL and the
+ *   engine follows it with `show()`). Without it, the engine switches directly.
+ * @returns {Promise<any>} the world, plus:
+ *   - `currentWorldId` — the world on screen
+ *   - `show(worldId)` — switch to another world, with the travel transition
+ *   - `destroy()` — stop the engine and release everything; call it when the page is left
  */
-export async function bootWorldEngine(container, configs, artworks, initialWorldId) {
+export async function bootWorldEngine(container, configs, artworks, initialWorldId, hooks = {}) {
 	if (!container) throw new Error('bootWorldEngine: container is null');
 	if (!configs || Object.keys(configs).length === 0) {
 		throw new Error('bootWorldEngine: configs is empty');
 	}
 
+	const travelHook = hooks.onTravel ?? null;
 	nav.allConfigs = configs;
 	nav.artworks = (artworks || []).filter(a => a && a.image_id);
-	nav.history = [];
+	nav.onTravel = travelHook;
 
 	const start = (initialWorldId && configs[initialWorldId])
 		? initialWorldId
@@ -653,32 +723,47 @@ export async function bootWorldEngine(container, configs, artworks, initialWorld
 
 	world._sceneObjects = [];
 	world._sceneEntities = [];
-
-	// Seed history state for a direct deep link to /worlds/<id>.
-	const currentPath = (typeof window !== 'undefined') ? window.location.pathname : '';
-	if (typeof window !== 'undefined' && !window.history.state?.worldId && currentPath.startsWith('/worlds/')) {
-		window.history.replaceState({ worldId: start }, '', currentPath);
-	}
+	world._textures = [];
+	world._timers = new Set();
+	world._overlays = new Set();
 
 	rebuildWorld(world, start);
 
-	// Browser back/forward support. An unknown/missing state → drop into a
-	// random world other than the current one (the index "surprise me" intent).
-	if (typeof window !== 'undefined') {
-		window.addEventListener('popstate', (event) => {
-			const wid = event.state?.worldId;
-			if (wid && nav.allConfigs[wid]) {
-				rebuildWorld(world, wid, true);
-				return;
-			}
-			const ids = Object.keys(nav.allConfigs).filter((id) => id !== nav.currentWorldId);
-			if (ids.length) {
-				const randomId = ids[Math.floor(Math.random() * ids.length)];
-				window.history.pushState({ worldId: randomId }, '', `/worlds/${randomId}`);
-				rebuildWorld(world, randomId, true);
-			}
-		});
-	}
+	world.show = (worldId) => {
+		if (world.destroyed || !nav.allConfigs[worldId]) return;
+		rebuildWorld(world, worldId, true);
+	};
+
+	// IWSDK's own teardown: stops the animation loop and its resize listener.
+	const destroySdkWorld = world.destroy.bind(world);
+
+	// Stop the render loop, drop every listener, timer, overlay and GPU resource.
+	// Safe to call more than once. The engine keeps no history listener of its
+	// own: the page follows the URL.
+	world.destroy = () => {
+		if (world.destroyed) return;
+		for (const id of world._timers) clearTimeout(id);
+		world._timers.clear();
+		world._travelTimeout = null;
+		// Only this engine's own: the page can be reopened before the previous
+		// engine is torn down, and that one must keep its hook.
+		if (nav.onTravel === travelHook) nav.onTravel = null;
+		removePointerHandlers(world);
+		// Narrative lines, portal titles, the travel flash — including any that were
+		// mid-fade, since the timers that would have taken them back are gone now.
+		if (currentOverlay?.owner === world) currentOverlay = null;
+		for (const el of world._overlays) el.remove();
+		world._overlays.clear();
+		disposeBuild(world);
+
+		destroySdkWorld();
+
+		// …which leaves the WebGL side to us.
+		const canvas = world.renderer.domElement;
+		world.renderer.dispose();
+		world.renderer.forceContextLoss();
+		canvas.remove();
+	};
 
 	console.log('[worlds] Engine booted:', start);
 	return world;
